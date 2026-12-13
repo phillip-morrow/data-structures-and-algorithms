@@ -43,6 +43,30 @@ Each topic contains lessons with concept explanations and practice problems at e
 - Submit solutions to track history
 - Hints (hidden by default)
 - Dark theme
+- **AI tutor (local Qwen via Ollama)**, two modes on every problem:
+  - **Coach** -- walks you through the same 10-step framework every time (understand, example,
+    brute force, spot the signal, optimize, plan, code, test, complexity, pattern card), one step
+    per turn. It asks; you think. Hints climb a ladder instead of giving the answer away.
+  - **Interview** -- a 45-minute staff-level mock interview. Clarify, explain, code, test, then
+    scale/variant follow-ups. End it for a scored debrief (verdict, 1-4 rubric, the pattern and its cue).
+  - The tutor sees your editor and latest test run on every message. Chats are saved in the browser.
+
+## Tutor setup
+
+The tutor runs on [Ollama](https://ollama.com) on the host machine (not in Docker):
+
+```bash
+ollama pull qwen3.5:4b
+```
+
+| Env var        | Default                                   | Meaning                         |
+| -------------- | ----------------------------------------- | ------------------------------- |
+| `TUTOR_MODEL`  | `qwen3.5:4b`                              | Any Ollama chat model           |
+| `OLLAMA_URL`   | `http://host.docker.internal:11434` (Docker) | Where Ollama is reachable    |
+| `TUTOR_THINK`  | `false`                                   | Enable the model's thinking mode (slower, sometimes better) |
+| `TUTOR_NUM_CTX`| `16384`                                   | Context window sent to Ollama   |
+
+Example: `TUTOR_MODEL=qwen2.5-coder:14b docker compose up`.
 
 ## Project Structure
 
@@ -54,6 +78,7 @@ backend/
     routes.py     -- REST API endpoints
     schemas.py    -- Pydantic request/response models
     executor.py   -- Sandboxed code execution engine
+    tutor.py      -- Qwen tutor: coach/interview prompts, Ollama streaming
     seed.py       -- Curriculum seed data
     database.py   -- Async engine and session
 
@@ -78,6 +103,8 @@ frontend/
 | POST   | /api/problems/:slug/run               | Run code against tests   |
 | POST   | /api/problems/:slug/submit            | Submit and persist       |
 | GET    | /api/problems/:slug/submissions       | Submission history       |
+| POST   | /api/problems/:slug/tutor             | Tutor chat (streams text)|
+| GET    | /api/tutor/status                     | Is Ollama/model reachable|
 
 ## Development
 

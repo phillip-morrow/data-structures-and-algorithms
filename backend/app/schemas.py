@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -81,3 +82,16 @@ class RunResult(BaseModel):
     passed: bool
     output: str
     test_results: list[dict]
+
+
+class TutorMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str
+
+
+class TutorRequest(BaseModel):
+    mode: Literal["coach", "interview"]
+    messages: list[TutorMessage] = []
+    code: str = ""
+    last_run: RunResult | None = None
+    action: Literal["start", "debrief"] | None = None
