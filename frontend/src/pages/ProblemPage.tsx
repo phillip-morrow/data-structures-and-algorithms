@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import Editor from "@monaco-editor/react";
 import ReactMarkdown from "react-markdown";
 import { api, Problem, RunResult, Submission } from "../api";
+import TutorPanel from "../components/TutorPanel";
 
 export default function ProblemPage() {
   const { problemSlug } = useParams<{ problemSlug: string }>();
@@ -13,7 +14,7 @@ export default function ProblemPage() {
   const [showHints, setShowHints] = useState(false);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [activeTab, setActiveTab] = useState<
-    "description" | "results" | "history"
+    "description" | "results" | "history" | "coach" | "interview"
   >("description");
 
   useEffect(() => {
@@ -29,10 +30,14 @@ export default function ProblemPage() {
     }
   }, [problemSlug]);
 
+  // Keep the tutor tab open when running code mid-session; the tutor sees the results anyway.
+  const showResults = () =>
+    setActiveTab((t) => (t === "coach" || t === "interview" ? t : "results"));
+
   const handleRun = async () => {
     if (!problemSlug) return;
     setRunning(true);
-    setActiveTab("results");
+    showResults();
     try {
       const r = await api.runCode(problemSlug, code);
       setResult(r);
@@ -49,7 +54,7 @@ export default function ProblemPage() {
   const handleSubmit = async () => {
     if (!problemSlug) return;
     setRunning(true);
-    setActiveTab("results");
+    showResults();
     try {
       const r = await api.submitCode(problemSlug, code);
       setResult(r);
@@ -122,9 +127,32 @@ export default function ProblemPage() {
               <span className="history-count">({submissions.length})</span>
             )}
           </button>
+          <button
+            className={activeTab === "coach" ? "tab active tab-tutor" : "tab tab-tutor"}
+            onClick={() => setActiveTab("coach")}
+          >
+            Coach
+          </button>
+          <button
+            className={activeTab === "interview" ? "tab active" : "tab"}
+            onClick={() => setActiveTab("interview")}
+          >
+            Interview
+          </button>
         </div>
 
-        {activeTab === "description" ? (
+        {(["coach", "interview"] as const).map((mode) => (
+          <TutorPanel
+            key={`${problem.slug}:${mode}`}
+            problemSlug={problem.slug}
+            mode={mode}
+            code={code}
+            lastRun={result}
+            visible={activeTab === mode}
+          />
+        ))}
+
+        {activeTab === "coach" || activeTab === "interview" ? null : activeTab === "description" ? (
           <div className="description-panel">
             <ReactMarkdown>{problem.description}</ReactMarkdown>
             {problem.hints && (

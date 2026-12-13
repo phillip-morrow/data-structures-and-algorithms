@@ -1,9 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import StreamingResponse
 from sqlalchemy import select, func as sa_func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.database import get_db
+from app import tutor
 from app.executor import execute_code
 from app.models import Lesson, Problem, Submission, Topic
 from app.schemas import (
@@ -15,6 +17,7 @@ from app.schemas import (
     SubmissionIn,
     SubmissionOut,
     TopicOut,
+    TutorRequest,
 )
 
 router = APIRouter(prefix="/api")
@@ -168,3 +171,30 @@ async def list_submissions(problem_slug: str, db: AsyncSession = Depends(get_db)
         .limit(20)
     )
     return result.scalars().all()
+
+
+@router.get("/tutor/status")
+async def tutor_status():
+    return await tutor.status()
+
+
+@router.post("/problems/{problem_slug}/tutor")
+async def tutor_chat(problem_slug: str, body: TutorRequest, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Problem).where(Problem.slug == problem_slug))
+    problem = result.scalars().first()
+    if not problem:
+        raise HTTPException(404, "Problem not found")
+
+    messages = tutor.build_messages(
+        mode=body.mode,
+        problem=problem,
+        history=[m.model_dump() for m in body.messages],
+        code=body.code,
+        last_run=body.last_run.model_dump() if body.last_run else None,
+        action=body.action,
+    )
+    return StreamingResponse(
+        tutor.stream_reply(messages),
+        media_type="text/plain; charset=utf-8",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )

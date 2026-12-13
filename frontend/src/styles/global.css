@@ -677,3 +677,192 @@ a {
     text-align: center;
   }
 }
+
+/* Tutor (Coach / Interview) */
+.problem-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.problem-left > * {
+  flex-shrink: 0;
+}
+
+.tab-tutor {
+  margin-left: auto;
+}
+
+.tutor-panel {
+  flex: 1 1 auto !important;
+  flex-direction: column;
+  min-height: 420px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  overflow: hidden;
+}
+
+.tutor-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tutor-title {
+  font-weight: 600;
+}
+
+.tutor-spacer {
+  flex: 1;
+}
+
+.tutor-clock {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.tutor-clock.low {
+  color: var(--yellow);
+}
+
+.tutor-clock.over {
+  color: var(--red);
+}
+
+.tutor-intro {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--text-dim);
+}
+
+.tutor-note {
+  font-size: 0.85rem;
+}
+
+.tutor-start {
+  align-self: flex-start;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tutor-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tutor-msg {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  max-width: 92%;
+}
+
+.tutor-msg.assistant {
+  background: var(--bg-hover);
+  align-self: flex-start;
+}
+
+.tutor-msg.user {
+  background: rgba(99, 102, 241, 0.15);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  align-self: flex-end;
+  white-space: pre-wrap;
+}
+
+.tutor-msg p + p,
+.tutor-msg ul,
+.tutor-msg ol,
+.tutor-msg table,
+.tutor-msg pre,
+.tutor-msg h2 {
+  margin-top: 8px;
+}
+
+.tutor-msg h2 {
+  font-size: 1rem;
+}
+
+.tutor-msg ul,
+.tutor-msg ol {
+  padding-left: 20px;
+}
+
+.tutor-msg table {
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.tutor-msg th,
+.tutor-msg td {
+  border: 1px solid var(--border);
+  padding: 4px 8px;
+  text-align: left;
+}
+
+.tutor-msg pre {
+  background: var(--bg);
+  padding: 8px;
+  border-radius: 6px;
+  overflow-x: auto;
+}
+
+.tutor-who {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tutor-typing {
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.tutor-error {
+  color: var(--red);
+  font-size: 0.85rem;
+}
+
+.tutor-input {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.tutor-input textarea {
+  flex: 1;
+  resize: none;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.tutor-input textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.tutor-input .submit-btn {
+  align-self: flex-end;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}

@@ -22,6 +22,11 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://dsa:dsa_local@db:5432/dsa_app
       PYTHONDONTWRITEBYTECODE: 1
+      # The tutor talks to Ollama running on the host (not in Docker).
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      TUTOR_MODEL: ${TUTOR_MODEL:-qwen3.5:4b}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       db:
         condition: service_healthy
